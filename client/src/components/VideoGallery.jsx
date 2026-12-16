@@ -1,19 +1,34 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowUpRight } from "lucide-react";
 import VideoCard from "./VideoCard";
 
-const videos = [
-  {
-    id: 1,
-    title: "My First Acoustic Cover",
-    artist: "Gabriel",
-    videoUrl: "/videos/first-cover.mp4",
-  },
-];
+
 
 function VideoGallery() {
+
+  const [videos, setVideos] = useState([]);
   const [visibleCount, setVisibleCount] = useState(6);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchVideos = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/videos");
+        const data = await response.json();
+
+        if (data.success) {
+          setVideos(data.videos);
+        }
+      } catch (error) {
+        console.error("Error fetching videos:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchVideos();
+  }, []); 
 
   const visibleVideos = videos.slice(0, visibleCount);
 
@@ -45,14 +60,19 @@ function VideoGallery() {
         </a>
       </div>
 
+      {loading ? (
+        <p>Loading videos...</p>
+      ) :(
+
       <div className="video-grid">
         {visibleVideos.map((video) => (
           <VideoCard
-            key={video.id}
+            key={video._id}
             video={video}
           />
         ))}
-      </div>
+      </div> 
+    )}
 
       {visibleCount < videos.length && (
         <button
