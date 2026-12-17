@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const cloudinary = require("./config/cloudinary");
 const videoRoutes = require("./routes/videoRoutes");
+const authRoutes = require("./routes/authRoutes");
 const connectDB = require("./config/db");
 
 const app = express();
@@ -18,6 +19,9 @@ app.use(express.json());
 
 // Register video routes
 app.use("/api/videos", videoRoutes);
+
+//Admin authentication
+app.use("/api/auth", authRoutes);
 
 
 // Basic route
